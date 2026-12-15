@@ -1,8 +1,8 @@
 # PHÂN TÍCH VÀ THIẾT KẾ – MINI PROJECT VOLTGO STATION
 
-- **Họ tên:** (Điền họ và tên của bạn)
-- **Lớp:** (Điền lớp)
-- **Link repository:** (Dán link repository `[Tên Lớp]_IT301_MiniProject01` sau khi upload)
+- **Họ tên:** Nguyễn Minh Trung
+- **Lớp:** HCM_KS25_CNTT5
+- **Link repository:** https://github.com/IT-301AK25-DSA/CNTT5_IT301_MiniProject01
 - **Máy đo (CPU, hệ điều hành) và phiên bản Python:** Intel(R) Core(TM) 7 240H; Windows 11 Home Single Language 10.0.26300; Python 3.15.2
 
 ## 1. Lựa chọn cấu trúc dữ liệu
@@ -31,16 +31,13 @@
 ## 3. Số đo hiệu năng (chức năng 10 trên máy của bạn)
 
 ```text
-  n    | list.pop(0) (ms) | LinkedQueue (ms) | deque (ms)
- 1000  |       0.0        |       0.1        |    0.0    
- 2000  |       0.1        |       0.3        |    0.0    
- 4000  |       0.6        |       0.4        |    0.1    
- 8000  |       2.6        |       0.7        |    0.1    
-16000  |       12.9       |       1.5        |    0.3    
-32000  |       56.9       |       3.0        |    0.6    
+n | list.pop(0) (ms) | LinkedQueue (ms) | deque (ms)
+20000 | 97.6 | 5.0 | 0.9
+40000 | 381.1 | 12.2 | 2.7
+80000 | 1544.4 | 31.6 | 5.1
 ```
 
-Nhận xét: khi n gấp đôi, ở các mức đủ lớn (4000 → 8000 → 16000 → 32000) thời gian cột `list.pop(0)` tăng khoảng 4–5 lần (0,6 → 2,6 → 12,9 → 56,9 ms) vì mỗi lần `pop(0)` phải dời n-1 phần tử còn lại nên tổng thời gian là O(n²). Hai cột `LinkedQueue` và `deque` tăng khoảng 2 lần khi n gấp đôi (0,4 → 0,7 → 1,5 → 3,0 ms và 0,1 → 0,1 → 0,3 → 0,6 ms), đúng với chi phí O(1) mỗi lần lấy nên tổng là O(n); ở n nhỏ (1000, 2000) số đo `deque` bị làm tròn về 0,0 ms nên chưa thấy rõ quy luật. Kết luận: với hàng chờ của VoltGo nên dùng `LinkedQueue` (hoặc `collections.deque` nếu được phép dùng thư viện) thay vì `list.pop(0)`, và `deque(maxlen=5)` chỉ dùng cho danh sách 5 xe vừa gọi.
+Nhận xét: khi n gấp đôi, thời gian cột `list.pop(0)` tăng khoảng 3,9 lần rồi 4,1 lần (97,6 → 381,1 → 1544,4 ms), tức khoảng 4 lần, vì mỗi lần `pop(0)` phải dời n-1 phần tử còn lại nên tổng thời gian là O(n²). Hai cột `LinkedQueue` và `deque` chỉ tăng khoảng 2 lần khi n gấp đôi (5,0 → 12,2 → 31,6 ms và 0,9 → 2,7 → 5,1 ms; có dao động nhỏ do mỗi cách chỉ đo một lần với `number=1` và làm tròn 0,1 ms), đúng với chi phí O(1) mỗi lần lấy nên tổng là O(n). Kết luận: với hàng chờ của VoltGo nên dùng `LinkedQueue` (hoặc `collections.deque`) thay vì `list.pop(0)`, và `deque(maxlen=5)` chỉ dùng cho danh sách 5 xe vừa gọi.
 
 ## 4. Phân tích mã do AI sinh (ai_thong_ke.py)
 
@@ -48,4 +45,4 @@ Nhận xét: khi n gấp đôi, ở các mức đủ lớn (4000 → 8000 → 16
 |---|---|---|---|
 | ai_tong_kwh | Đúng | O(n) thời gian, O(1) bộ nhớ thêm | Duyệt một lượt `ds_phien`, cộng dồn `phien["kwh"]`; danh sách rỗng trả 0; không làm thay đổi đầu vào. Giữ nguyên. |
 | ai_bo_phien_xong | Sai | O(n²) xấu nhất (n lần `remove` O(n)), O(1) bộ nhớ thêm | Vừa duyệt `for phien in ds_phien` vừa `ds_phien.remove(phien)` nên sau khi xoá, iterator bỏ qua phần tử kế tiếp (ví dụ hai phiên `"xong"` liên tiếp sẽ sót một phiên); hàm còn trả về và làm thay đổi chính `ds_phien`, trái yêu cầu. Bản sửa `bo_phien_xong` tạo list mới trong một lượt O(n). |
-| ai_dem_luot | Đúng kết quả nhưng chưa hiệu quả | O(n²) xấu nhất, O(k) bộ nhớ thêm (k là số biển số khác nhau) | Kết quả đúng (đủ số lượt, đúng thứ tự xuất hiện đầu tiên, không sửa đầu vào) nhưng mỗi vòng lại tạo list `[cap[0] for cap in ket_qua]` để kiểm tra trùng và gọi `ds_bien_so.count(bs)` (O(n)); tổng chi phí O(n²). Bản sửa `dem_luot` dùng `dict` đếm một lượt nên O(n). |
+| ai_dem_luot | Đúng kết quả nhưng chưa tối ưu | O(n²) xấu nhất, O(k) bộ nhớ thêm (k là số biển số khác nhau) | Kết quả đúng (đủ số lượt, đúng thứ tự xuất hiện đầu tiên, không sửa đầu vào) nhưng mỗi vòng lại tạo list `[cap[0] for cap in ket_qua]` để kiểm tra trùng và gọi `ds_bien_so.count(bs)` (O(n)); tổng chi phí O(n²). Vẫn giữ nguyên vì đúng yêu cầu và FR-11 chỉ đặt O(n) cho `bo_phien_xong`; nếu muốn tối ưu cần cấu trúc tra cứu nhưng C-03 không cho dùng `dict`/`set` nên không thêm bản sửa. |

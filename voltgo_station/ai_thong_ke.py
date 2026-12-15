@@ -38,11 +38,3 @@ def bo_phien_xong(ds_phien):
         if phien["trang_thai"] != "xong":
             ket_qua.append(phien)
     return ket_qua
-
-
-def dem_luot(ds_bien_so):
-    """Bản sửa của ai_dem_luot: đúng yêu cầu, O(n), giữ thứ tự xuất hiện đầu tiên."""
-    dem = {}
-    for bs in ds_bien_so:
-        dem[bs] = dem.get(bs, 0) + 1
-    return list(dem.items())

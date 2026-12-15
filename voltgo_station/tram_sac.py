@@ -18,24 +18,6 @@ def chuan_hoa_bien_so(text):
     return bs
 
 
-def _doc_pin(pin_text):
-    """Đổi pin_text (chuỗi hoặc số nguyên) thành số nguyên 0-100, sai báo ValueError."""
-    if isinstance(pin_text, bool):
-        raise ValueError("Pin phải là số nguyên từ 0 đến 100")
-    if isinstance(pin_text, int):
-        pin = pin_text
-    elif isinstance(pin_text, str):
-        s = pin_text.strip()
-        if not s.isascii() or not s.isdigit():
-            raise ValueError("Pin phải là số nguyên từ 0 đến 100")
-        pin = int(s)
-    else:
-        raise ValueError("Pin phải là số nguyên từ 0 đến 100")
-    if pin < 0 or pin > 100:
-        raise ValueError("Pin phải là số nguyên từ 0 đến 100")
-    return pin
-
-
 class TramSac:
     def __init__(self):
         self.hang_uu_tien = LinkedQueue()
@@ -48,9 +30,25 @@ class TramSac:
         (sai báo ValueError("Pin phải là số nguyên từ 0 đến 100")). Xe đã có trong một trong hai hàng
         báo ValueError("Xe đã có trong hàng chờ"). Pin < NGUONG_UU_TIEN vào hàng ưu tiên.
         Trả về ("uu_tien" hoặc "thuong", biển số đã chuẩn hoá)."""
+        # HOAN_THIEN
         bien_so = chuan_hoa_bien_so(bien_so_text)
-        pin = _doc_pin(pin_text)
 
+        # Kiểm tra pin: chấp nhận số nguyên hoặc chuỗi chỉ gồm chữ số, trong khoảng 0-100.
+        if isinstance(pin_text, bool):
+            raise ValueError("Pin phải là số nguyên từ 0 đến 100")
+        if isinstance(pin_text, int):
+            pin = pin_text
+        elif isinstance(pin_text, str):
+            chuoi_pin = pin_text.strip()
+            if not chuoi_pin.isascii() or not chuoi_pin.isdigit():
+                raise ValueError("Pin phải là số nguyên từ 0 đến 100")
+            pin = int(chuoi_pin)
+        else:
+            raise ValueError("Pin phải là số nguyên từ 0 đến 100")
+        if pin < 0 or pin > 100:
+            raise ValueError("Pin phải là số nguyên từ 0 đến 100")
+
+        # Không cho một biển số xuất hiện ở cả hai hàng (duyệt LinkedQueue, không dùng dict/set).
         if bien_so in self.hang_uu_tien.to_list() or bien_so in self.hang_thuong.to_list():
             raise ValueError("Xe đã có trong hàng chờ")
 
@@ -64,11 +62,13 @@ class TramSac:
         """Gọi xe tiếp theo vào trụ sạc, trả về biển số; hai hàng đều rỗng trả None.
         Hàng ưu tiên trước, trừ khi đã gọi TOI_DA_UU_TIEN_LIEN_TIEP xe ưu tiên liên tiếp và hàng thường có xe.
         Gọi một xe thường thì đếm liên tiếp về 0. Xe được gọi thêm vào gan_day."""
+        # HOAN_THIEN
         co_uu_tien = not self.hang_uu_tien.is_empty()
         co_thuong = not self.hang_thuong.is_empty()
         if not co_uu_tien and not co_thuong:
             return None
 
+        # Sau 3 xe ưu tiên liên tiếp thì nhường lượt cho xe thường nếu hàng thường có xe.
         if co_thuong and (not co_uu_tien or self._lien_tiep >= TOI_DA_UU_TIEN_LIEN_TIEP):
             bien_so = self.hang_thuong.dequeue()
             self._lien_tiep = 0
@@ -82,6 +82,7 @@ class TramSac:
     def roi_hang(self, bien_so_text):
         """Xe rời hàng chờ (tìm ở hàng ưu tiên trước, rồi hàng thường). Trả True/False.
         Biển số sai định dạng báo ValueError("Biển số không hợp lệ")."""
+        # HOAN_THIEN
         bien_so = chuan_hoa_bien_so(bien_so_text)
         if self.hang_uu_tien.roi_hang(bien_so):
             return True
@@ -89,4 +90,5 @@ class TramSac:
 
     def so_xe_cho(self):
         """Trả về (số xe hàng ưu tiên, số xe hàng thường)."""
+        # HOAN_THIEN
         return (self.hang_uu_tien.size(), self.hang_thuong.size())
